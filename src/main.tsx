@@ -9,9 +9,14 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>
 );
 
-// Register PWA service worker for installability & offline shell
+// Register PWA service worker and always check for fresh deployments
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+    navigator.serviceWorker
+      .register('/sw.js', { updateViaCache: 'none' })
+      .then((reg) => {
+        reg.update().catch(() => undefined);
+      })
+      .catch(() => undefined);
   });
 }
