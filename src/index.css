@@ -1,0 +1,131 @@
+@import "tailwindcss";
+
+@theme {
+  --color-maroon: #800020;
+  --color-maroon-dark: #5C0017;
+  --color-maroon-soft: #F7ECEF;
+  --color-gold: #C9A66B;
+  --color-gold-light: #E8D4AE;
+  --color-gold-dark: #9B783D;
+  --color-gold-soft: #FBF6EC;
+  --color-ivory: #FFFAF4;
+  --color-sand: #F5EEE4;
+  --color-charcoal: #231F20;
+  --color-muted: #655C5B;
+  --color-border-warm: #E9DEC9;
+
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-ivory);
+    color: var(--color-charcoal);
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: var(--color-ivory);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+    letter-spacing: -0.01em;
+  }
+}
+
+/* Safe area helpers for mobile app shell / PWA */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+.pt-safe {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+.mb-safe-nav {
+  margin-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
+/* Subtle luxury shadows */
+.shadow-luxury {
+  box-shadow: 0 10px 30px -12px rgba(128, 0, 32, 0.10), 0 4px 12px -6px rgba(35, 31, 32, 0.06);
+}
+.shadow-luxury-lg {
+  box-shadow: 0 24px 60px -20px rgba(92, 0, 23, 0.16), 0 8px 20px -10px rgba(35, 31, 32, 0.08);
+}
+.shadow-gold-glow {
+  box-shadow: 0 12px 32px -12px rgba(201, 166, 107, 0.35);
+}
+
+/* Subtle skeleton shimmer */
+@keyframes warm-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.skeleton-warm {
+  background: linear-gradient(90deg, #F3ECE2 25%, #FAF5EE 50%, #F3ECE2 75%);
+  background-size: 200% 100%;
+  animation: warm-shimmer 1.6s ease-in-out infinite;
+}
+
+/* Smooth subtle transitions */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-up {
+  animation: fade-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+.animate-sheet-up {
+  animation: sheet-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-fade-in {
+  animation: fade-in 0.25s ease-out forwards;
+}
+
+/* Custom hairline scrollbars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #F5EEE4;
+}
+::-webkit-scrollbar-thumb {
+  background: #D5C4AA;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #B89D72;
+}
