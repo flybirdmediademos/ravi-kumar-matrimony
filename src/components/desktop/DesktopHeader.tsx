@@ -1,6 +1,7 @@
 import React from 'react';
-import { Bell, Shield, User } from 'lucide-react';
+import { Bell, Lock, Shield, User } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { CategoryBadge } from '../ui/Badge';
 import { Logo } from '../ui/Logo';
 import { SectionSwitcher } from '../ui/SectionSwitcher';
 
@@ -19,12 +20,22 @@ export const DesktopHeader: React.FC = () => {
   const isPublicLanding = view === 'landing';
 
   const navItems: Array<{ label: string; target: Parameters<typeof navigate>[0] }> = isPublicLanding
-    ? [
-        { label: 'Never Married', target: 'section-home' },
-        { label: 'Second Marriage', target: 'section-home' },
-        { label: 'Memberships', target: 'memberships' },
-        { label: 'Admin Demo', target: 'admin' },
-      ]
+    ? userSession
+      ? [
+          {
+            label: userSession.category === 'never-married' ? 'Never Married' : 'Second Marriage',
+            target: 'section-home',
+          },
+          { label: 'Memberships', target: 'memberships' },
+          { label: 'Dashboard', target: 'dashboard' },
+          { label: 'Admin', target: 'admin' },
+        ]
+      : [
+          { label: 'Never Married', target: 'section-home' },
+          { label: 'Second Marriage', target: 'section-home' },
+          { label: 'Memberships', target: 'memberships' },
+          { label: 'Admin', target: 'admin' },
+        ]
     : [
         { label: 'Home', target: 'section-home' },
         { label: 'Search', target: 'search' },
@@ -34,26 +45,24 @@ export const DesktopHeader: React.FC = () => {
       ];
 
   return (
-    <header className="sticky top-0 z-40 hidden border-b border-[#E9DEC9]/90 bg-[#FFFAF4]/95 backdrop-blur-md md:block">
-      {/* Subtle Demo Mode Announcement Strip */}
-      <div className="border-b border-[#E8D4AE]/30 bg-[#5C0017] px-6 py-1.5 text-center text-[11px] font-medium tracking-wide text-[#F5E8CE]">
-        Interactive Frontend Preview — Fictional demo profiles & simulated actions. No live payments or real OTP charges.
-        <button
-          type="button"
-          onClick={() => navigate('admin')}
-          className="ml-3 cursor-pointer underline decoration-[#C9A66B] underline-offset-2 transition hover:text-white"
-        >
-          Open Admin Portal
-        </button>
-      </div>
+    <header className="sticky top-0 z-40 hidden border-b border-[#E5DCD0] bg-white/95 backdrop-blur-md md:block">
+      <div className="mx-auto flex h-[70px] max-w-7xl items-center justify-between gap-4 px-6 lg:px-8">
+        <Logo onClick={() => navigate(userSession ? 'dashboard' : 'landing')} />
 
-      <div className="mx-auto flex h-[74px] max-w-7xl items-center justify-between gap-4 px-6 lg:px-8">
-        <Logo onClick={() => navigate('landing')} />
-
-        {/* Central Section Selector */}
+        {/* Central Section Selector: Switcher for guests ONLY; clean single-section label when signed in */}
         {!isPublicLanding && (
           <div className="hidden lg:block">
-            <SectionSwitcher active={activeCategory} onChange={(cat) => switchCategory(cat, false)} />
+            {userSession ? (
+              <span
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#F7F1E9] px-3 py-1.5 text-xs font-semibold text-[#800020]"
+                title="Dedicated matrimonial section — sign out to switch"
+              >
+                <Lock className="h-3 w-3 text-[#9B783D]" />
+                {userSession.category === 'never-married' ? 'Never Married' : 'Second Marriage'}
+              </span>
+            ) : (
+              <SectionSwitcher active={activeCategory} onChange={(cat) => switchCategory(cat, false)} />
+            )}
           </div>
         )}
 

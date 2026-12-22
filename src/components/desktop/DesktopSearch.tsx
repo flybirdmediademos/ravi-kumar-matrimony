@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookmarkPlus, RotateCcw, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { BookmarkPlus, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { FILTER_OPTIONS } from '../../data/content';
 import { matrimonyService } from '../../services/matrimonyService';
@@ -322,7 +322,6 @@ export const FilterPanelContent: React.FC = () => {
                 className="flex w-full cursor-pointer items-center justify-between rounded-xl border border-[#E9DEC9] bg-[#FBF6EC] px-3 py-1.5 text-left text-xs font-medium text-[#5C5352] transition hover:border-[#C9A66B]"
               >
                 <span className="truncate">{sav.name}</span>
-                <Sparkles className="h-3 w-3 shrink-0 text-[#9B783D]" />
               </button>
             ))}
           </div>

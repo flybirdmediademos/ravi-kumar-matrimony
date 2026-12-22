@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Crown, ShieldCheck, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { ArrowRight, Crown, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { matrimonyService } from '../../services/matrimonyService';
 import { ProfileCard } from '../profiles/ProfileCard';
@@ -8,12 +8,29 @@ import { ProfileCardSkeleton } from '../ui/Skeleton';
 import { DesktopFooter } from './DesktopFooter';
 
 export const DesktopHome: React.FC = () => {
-  const { activeCategory, sectionProfiles, isLoadingSection, navigate, sectionPlans, openProfile } = useApp();
+  const {
+    activeCategory,
+    sectionProfiles,
+    isLoadingSection,
+    navigate,
+    sectionPlans,
+    openProfile,
+    userSession,
+  } = useApp();
   const meta = matrimonyService.getCategoryMeta(activeCategory);
 
-  const recommended = [...sectionProfiles].sort((a, b) => b.matchScore - a.matchScore);
-  const recent = [...sectionProfiles].sort((a, b) => b.joinedAt.localeCompare(a.joinedAt));
-  const verified = sectionProfiles.filter((p) => p.verification.isVerifiedProfile);
+  const matchPool = userSession
+    ? sectionProfiles.filter((p) => p.gender !== userSession.gender)
+    : sectionProfiles;
+
+  const recommended = [...matchPool].sort((a, b) => {
+    const aHas = a.photos.length > 0 ? 1 : 0;
+    const bHas = b.photos.length > 0 ? 1 : 0;
+    if (aHas !== bHas) return bHas - aHas;
+    return b.matchScore - a.matchScore;
+  });
+  const recent = [...matchPool].sort((a, b) => b.joinedAt.localeCompare(a.joinedAt));
+  const verified = matchPool.filter((p) => p.verification.isVerifiedProfile);
 
   return (
     <div className="min-h-screen bg-[#FFFAF4]">
@@ -22,33 +39,33 @@ export const DesktopHome: React.FC = () => {
         <img
           src={meta.heroImage}
           alt={meta.heroTitle}
-          className="absolute inset-0 h-full w-full object-cover object-center opacity-70"
+          className="photo-natural absolute inset-0 h-full w-full object-cover object-[center_18%] opacity-85"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#260911]/95 via-[#3A0C18]/75 to-[#260911]/35" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#240910]/88 via-[#2F0B15]/55 to-transparent" />
 
-        <div className="relative mx-auto max-w-7xl px-6 py-16 lg:px-8 lg:py-20">
+        <div className="relative mx-auto max-w-7xl px-6 py-12 lg:px-8 lg:py-16">
           <div className="max-w-2xl">
             <CategoryBadge category={activeCategory} inverted />
-            <h1 className="mt-4 font-serif text-5xl font-semibold leading-[1.08] text-[#FFFAF4] lg:text-[56px]">
+            <h1 className="mt-3 font-serif text-4xl font-semibold leading-[1.12] text-white lg:text-5xl">
               {meta.heroTitle}
             </h1>
-            <p className="mt-4 text-[15px] leading-relaxed text-[#F2E0BE]/90">
+            <p className="mt-3 text-[15px] leading-relaxed text-white/90">
               {meta.heroSubtitle}
             </p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={() => navigate('search')}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#C9A66B] px-6 py-3 text-sm font-bold text-[#231F20] transition hover:bg-[#D8BA85]"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-[#800020] transition hover:bg-[#FAF7F3]"
               >
-                <SlidersHorizontal className="h-4 w-4" /> Advanced {meta.shortLabel} Search
+                <SlidersHorizontal className="h-4 w-4" /> Search {meta.shortLabel}
               </button>
               <button
                 type="button"
                 onClick={() => navigate('memberships')}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#FFFAF4]/45 bg-[#FFFAF4]/10 px-6 py-3 text-sm font-semibold text-[#FFFAF4] backdrop-blur-sm transition hover:bg-[#FFFAF4]/20"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-white/50 bg-black/20 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/15"
               >
-                <Crown className="h-4 w-4 text-[#E8D4AE]" /> View Section Memberships
+                View Memberships
               </button>
             </div>
           </div>
@@ -91,10 +108,10 @@ export const DesktopHome: React.FC = () => {
                 <div className="flex items-center gap-2.5">
                   <ShieldCheck className="h-6 w-6 text-[#1C5C43]" />
                   <div>
-                    <h2 className="font-serif text-3xl font-semibold text-[#231F20]">
+                    <h2 className="font-serif text-3xl font-semibold text-[#1F1B1C]">
                       Verified {meta.shortLabel} Profiles
                     </h2>
-                    <p className="text-xs text-[#655C5B]">Profiles with completed demo verification checks</p>
+                    <p className="text-xs text-[#665D5C]">Profiles that have completed identity and contact verification</p>
                   </div>
                 </div>
               </div>
@@ -117,58 +134,57 @@ export const DesktopHome: React.FC = () => {
           </div>
 
           {/* RIGHT RECOMMENDED PANEL */}
-          <aside className="space-y-6 lg:col-span-4 xl:col-span-3">
-            <div className="rounded-3xl border border-[#E9DEC9] bg-white p-5 shadow-sm">
+          <aside className="space-y-5 lg:col-span-4 xl:col-span-3">
+            <div className="rounded-xl border border-[#E5DCD0] bg-white p-5">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-[#C9A66B]" />
-                <h3 className="font-serif text-2xl font-semibold text-[#231F20]">Quick Matches</h3>
+                <h3 className="font-serif text-xl font-semibold text-[#1F1B1C]">Quick Matches</h3>
               </div>
-              <p className="mt-1 text-xs text-[#655C5B]">
-                Curated strictly inside {meta.label}.
+              <p className="mt-1 text-xs text-[#665D5C]">
+                Selected within {meta.label}.
               </p>
-              <div className="mt-4 space-y-3">
+              <div className="mt-4 divide-y divide-[#F0EAE2]">
                 {recommended.slice(0, 4).map((p) => (
                   <button
                     key={p.id}
                     type="button"
                     onClick={() => openProfile(p.id)}
-                    className="flex w-full cursor-pointer items-center gap-3 rounded-2xl border border-[#F2E9DB] p-2.5 text-left transition hover:border-[#C9A66B] hover:bg-[#FBF6EC]"
+                    className="flex w-full cursor-pointer items-center gap-3 py-2.5 text-left transition hover:bg-[#FAF7F3]"
                   >
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#F5EEE4]">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#EFEAE3]">
                       {p.photos[0] ? (
-                        <img src={p.photos[0]} alt={p.firstName} className="h-full w-full object-cover object-top" />
+                        <img src={p.photos[0]} alt={p.firstName} className="photo-natural h-full w-full object-cover object-top" />
                       ) : (
-                        <span className="font-serif text-xl font-semibold text-[#800020]">{p.firstName[0]}</span>
+                        <span className="font-sans text-sm font-semibold text-[#7A6F6A]">{p.firstName[0]}</span>
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-[#231F20]">
+                      <p className="truncate text-sm font-semibold text-[#242021]">
                         {p.firstName}, {p.age}
                       </p>
-                      <p className="truncate text-xs text-[#655C5B]">
-                        {p.city} • {p.maritalStatus}
+                      <p className="truncate text-xs text-[#665D5C]">
+                        {p.city}
                       </p>
                     </div>
-                    <span className="text-[11px] font-bold text-[#800020]">{p.matchScore}%</span>
+                    <span className="text-[11px] font-semibold text-[#800020] tabular-nums">{p.matchScore}%</span>
                   </button>
                 ))}
               </div>
             </div>
 
-            <div className="rounded-3xl border border-[#C9A66B]/60 bg-[#3A0C18] p-5 text-[#FFFAF4]">
-              <Crown className="h-6 w-6 text-[#E8D4AE]" />
-              <h3 className="mt-3 font-serif text-2xl font-semibold">
+            <div className="rounded-xl border border-[#E5DCD0] bg-white p-5">
+              <Crown className="h-5 w-5 text-[#9B783D]" />
+              <h3 className="mt-2.5 font-serif text-xl font-semibold text-[#1F1B1C]">
                 {meta.shortLabel} Memberships
               </h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#F2E0BE]/85">
-                {sectionPlans.length} independent plans (Silver, Gold & Premium) dedicated exclusively to {meta.label}. Pricing Coming Soon.
+              <p className="mt-1.5 text-xs leading-relaxed text-[#615856]">
+                {sectionPlans.length} independent plans (Silver, Gold &amp; Premium) for {meta.label}. Pricing Coming Soon.
               </p>
               <button
                 type="button"
                 onClick={() => navigate('memberships')}
-                className="mt-4 w-full cursor-pointer rounded-full bg-[#C9A66B] py-2.5 text-xs font-bold text-[#231F20] transition hover:bg-[#D8BA85]"
+                className="mt-4 w-full cursor-pointer rounded-md border border-[#800020] bg-white py-2 text-xs font-semibold text-[#800020] transition hover:bg-[#F8EFF1]"
               >
-                Compare Plans & Enquire
+                Compare Plans &amp; Enquire
               </button>
             </div>
           </aside>

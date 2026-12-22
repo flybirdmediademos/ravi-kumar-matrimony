@@ -68,15 +68,15 @@ export const HOW_IT_WORKS_STEPS = [
 export const FAQ_ITEMS = [
   {
     q: 'Are Never Married and Second Marriage profiles kept completely separate?',
-    a: 'Yes. Never Married and Second Marriage operate as two independent matrimonial sections. Profiles, search results, recommendations, interests, messaging, and membership subscriptions are never mixed between sections — and this separation is enforced in the database schema and Row Level Security rules as well.',
+    a: 'Yes. Never Married and Second Marriage operate as two independent matrimonial sections. Profiles, search results, recommendations, interests, messaging, and membership subscriptions are never mixed between sections.',
   },
   {
     q: 'How does Mangalya protect my privacy and photographs?',
     a: 'Members have granular controls over photo visibility (all section members, accepted matches only, or shortlisted only), horoscope access, income visibility, and contact detail requests. In live mode, photographs reside in private storage served only via signed URLs.',
   },
   {
-    q: 'Are verification badges real in this preview?',
-    a: 'This frontend preview uses clearly labelled fictional demo profiles to showcase the platform experience. Verification badges indicate profiles whose demo records have completed verification; live Aadhaar/KYC, OTP, and employment verification require connecting the Supabase backend.',
+    q: 'How are profiles verified on Mangalya?',
+    a: 'Every profile undergoes mobile and email verification, along with optional government ID, education, and employment verification. Verified ticks appear only on profiles that have completed verification.',
   },
   {
     q: 'How much do the membership plans cost?',

@@ -8,13 +8,13 @@
   --color-gold-light: #E8D4AE;
   --color-gold-dark: #9B783D;
   --color-gold-soft: #FBF6EC;
-  --color-ivory: #FFFAF4;
-  --color-sand: #F5EEE4;
-  --color-charcoal: #231F20;
-  --color-muted: #655C5B;
-  --color-border-warm: #E9DEC9;
+  --color-ivory: #FAF7F3;
+  --color-sand: #F3EDE5;
+  --color-charcoal: #242021;
+  --color-muted: #665D5C;
+  --color-border-warm: #E5DCD0;
 
-  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-serif: "Lora", Georgia, "Times New Roman", serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
@@ -24,6 +24,7 @@
     background-color: var(--color-ivory);
     color: var(--color-charcoal);
     scroll-behavior: smooth;
+    font-variant-numeric: lining-nums tabular-nums;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -35,7 +36,14 @@
   h1, h2, h3, .font-display {
     font-family: var(--font-serif);
     letter-spacing: -0.01em;
+    word-spacing: -0.03em;
+    font-variant-numeric: lining-nums;
   }
+}
+
+/* Natural camera-like toning for portrait photography */
+.photo-natural {
+  filter: saturate(0.92) contrast(1.02);
 }
 
 /* Safe area helpers for mobile app shell / PWA */

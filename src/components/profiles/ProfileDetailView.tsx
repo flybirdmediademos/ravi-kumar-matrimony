@@ -15,7 +15,6 @@ import {
   PhoneCall,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
   Sun,
   UserCheck,
   Users,
@@ -105,7 +104,6 @@ export const ProfileDetailView: React.FC = () => {
           </button>
           <div className="flex items-center gap-2">
             <CategoryBadge category={profile.category} />
-            {profile.isDemo && <DemoTag label="Demo" />}
           </div>
         </div>
       </div>
@@ -148,8 +146,7 @@ export const ProfileDetailView: React.FC = () => {
                     </p>
                   </div>
                   <div className="rounded-2xl border border-[#C9A66B]/45 bg-[#FBF6EC] px-3 py-1.5 text-center">
-                    <div className="inline-flex items-center gap-1 text-sm font-bold text-[#800020]">
-                      <Sparkles className="h-3.5 w-3.5 text-[#C9A66B]" />
+                    <div className="inline-flex items-center gap-1 text-sm font-bold text-[#800020] tabular-nums">
                       {profile.matchScore}%
                     </div>
                     <div className="text-[10px] font-semibold uppercase tracking-wider text-[#7D5E29]">

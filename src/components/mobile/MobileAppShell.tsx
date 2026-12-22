@@ -12,8 +12,8 @@ import {
   Search,
   Shield,
   SlidersHorizontal,
-  Sparkles,
   User,
+  UserPlus,
   X,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
@@ -122,15 +122,25 @@ export const MobileAppShell: React.FC<{ children?: React.ReactNode }> = ({ child
           </div>
         </div>
 
-        {/* Dedicated Section Switcher */}
-        <div className="mt-2.5">
-          <SectionSwitcher
-            active={activeCategory}
-            onChange={(cat) => switchCategory(cat, false)}
-            size="sm"
-            fullWidth
-          />
-        </div>
+        {/* Dedicated Section Switcher (guests only — locked single section when profile is signed in) */}
+        {userSession ? (
+          <div className="mt-2 flex items-center justify-between rounded-full border border-[#E9DEC9] bg-[#FBF6EC] px-3 py-1.5">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#800020]">
+              <Lock className="h-3 w-3 text-[#9B783D]" />
+              {meta.label} Section
+            </span>
+            <span className="text-[10px] font-medium text-[#7A6F6D]">Dedicated Account</span>
+          </div>
+        ) : (
+          <div className="mt-2.5">
+            <SectionSwitcher
+              active={activeCategory}
+              onChange={(cat) => switchCategory(cat, false)}
+              size="sm"
+              fullWidth
+            />
+          </div>
+        )}
       </header>
 
       {/* Main Content Area (no large footer inside logged-in mobile app!) */}
@@ -448,7 +458,7 @@ export const MobileAppShell: React.FC<{ children?: React.ReactNode }> = ({ child
                 className="flex w-full cursor-pointer items-center justify-between px-4 py-3.5 text-left"
               >
                 <span className="flex items-center gap-3 text-sm font-semibold text-[#231F20]">
-                  <Sparkles className="h-4 w-4 text-[#800020]" /> Multi-Step Registration Demo
+                  <UserPlus className="h-4 w-4 text-[#800020]" /> Register New Profile
                 </span>
               </button>
               <button

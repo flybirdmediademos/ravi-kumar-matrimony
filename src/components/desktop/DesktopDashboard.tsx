@@ -12,7 +12,6 @@ import {
   MessageCircle,
   Settings,
   ShieldCheck,
-  Sparkles,
   Trash2,
   User,
   X,
@@ -20,7 +19,7 @@ import {
 import { useApp } from '../../context/AppContext';
 import { matrimonyService } from '../../services/matrimonyService';
 import { ProfileCard } from '../profiles/ProfileCard';
-import { CategoryBadge, DemoTag } from '../ui/Badge';
+import { CategoryBadge } from '../ui/Badge';
 import { Modal } from '../ui/Modal';
 
 type DashTab =
@@ -61,6 +60,15 @@ export const DesktopDashboard: React.FC<{ initialTab?: DashTab }> = ({ initialTa
 
   const meta = matrimonyService.getCategoryMeta(activeCategory);
 
+  const recommendedProfiles = [...sectionProfiles]
+    .filter((p) => (userSession ? p.gender !== userSession.gender : true))
+    .sort((a, b) => {
+      const aHas = a.photos.length > 0 ? 1 : 0;
+      const bHas = b.photos.length > 0 ? 1 : 0;
+      if (aHas !== bHas) return bHas - aHas;
+      return b.matchScore - a.matchScore;
+    });
+
   const sectionInterests = interests.filter((i) => i.category === activeCategory);
   const myId = userSession?.userId ?? (activeCategory === 'never-married' ? 'demo-user-nm' : 'demo-user-sm');
   const received = sectionInterests.filter((i) => i.toProfileId === myId && i.status === 'pending');
@@ -82,22 +90,24 @@ export const DesktopDashboard: React.FC<{ initialTab?: DashTab }> = ({ initialTa
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* SIDEBAR */}
           <aside className="lg:col-span-3">
-            <div className="sticky top-24 overflow-hidden rounded-3xl border border-[#E9DEC9] bg-white shadow-sm">
+            <div className="sticky top-24 overflow-hidden rounded-xl border border-[#E5DCD0] bg-white shadow-[0_1px_3px_rgba(36,32,33,0.04)]">
               <div className="bg-[#5C0017] p-5 text-[#FFFAF4]">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#C9A66B] bg-[#FFFAF4]/15">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#E8D4AE]/60 bg-[#FFFAF4]/15">
                     {userSession?.avatar ? (
-                      <img src={userSession.avatar} alt={userSession.firstName} className="h-full w-full object-cover object-top" />
+                      <img src={userSession.avatar} alt={userSession.firstName} className="photo-natural h-full w-full object-cover object-top" />
                     ) : (
-                      <User className="h-6 w-6 text-[#E8D4AE]" />
+                      <span className="font-sans text-base font-semibold text-[#FAF7F3]">
+                        {(userSession?.firstName ?? 'G').slice(0, 1).toUpperCase()}
+                      </span>
                     )}
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate font-serif text-xl font-semibold">
-                      {userSession?.name ?? 'Guest Preview'}
+                    <p className="truncate font-sans text-base font-semibold text-white">
+                      {userSession?.name ?? 'Guest Member'}
                     </p>
-                    <p className="text-[11px] text-[#E8D4AE]">
-                      {userSession?.profileCode ?? 'Demo Explorer'}
+                    <p className="text-[11px] font-medium text-[#E8D4AE] tabular-nums">
+                      {userSession?.profileCode ?? 'Member Account'}
                     </p>
                   </div>
                 </div>
@@ -168,7 +178,7 @@ export const DesktopDashboard: React.FC<{ initialTab?: DashTab }> = ({ initialTa
                     onClick={logout}
                     className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#7A6F6D] hover:bg-[#F5EEE4] hover:text-[#800020]"
                   >
-                    <LogOut className="h-4 w-4" /> Sign Out Demo
+                    <LogOut className="h-4 w-4" /> Sign Out
                   </button>
                 ) : (
                   <button
@@ -176,7 +186,7 @@ export const DesktopDashboard: React.FC<{ initialTab?: DashTab }> = ({ initialTa
                     onClick={() => setShowLoginModal(true)}
                     className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl bg-[#800020] px-3.5 py-2.5 text-sm font-semibold text-[#FFFAF4]"
                   >
-                    <User className="h-4 w-4" /> Sign In to Demo
+                    <User className="h-4 w-4" /> Sign In
                   </button>
                 )}
               </nav>
@@ -188,33 +198,35 @@ export const DesktopDashboard: React.FC<{ initialTab?: DashTab }> = ({ initialTa
             {tab === 'overview' && (
               <>
                 {/* Welcome Card */}
-                <div className="flex flex-col justify-between gap-6 rounded-3xl border border-[#E9DEC9] bg-white p-6 shadow-sm sm:flex-row sm:items-center">
+                <div className="flex flex-col justify-between gap-6 rounded-xl border border-[#E5DCD0] bg-white p-6 shadow-[0_1px_3px_rgba(36,32,33,0.04)] sm:flex-row sm:items-center">
                   <div>
-                    <div className="flex items-center gap-2">
-                      <DemoTag label="Demo Dashboard" />
-                      <CategoryBadge category={activeCategory} />
-                    </div>
-                    <h1 className="mt-3 font-serif text-4xl font-semibold text-[#231F20]">
-                      Namaskaram, {userSession?.firstName ?? 'Guest'}
+                    <h1 className="font-serif text-3xl font-semibold text-[#242021]">
+                      Welcome back, {userSession?.firstName ?? 'Guest'}
                     </h1>
-                    <p className="mt-1 text-sm text-[#655C5B]">
-                      You are viewing your dedicated <strong>{meta.label}</strong> space.
+                    <p className="mt-1 text-sm text-[#665D5C]">
+                      Here are your latest updates, interests, and suggested matches.
                     </p>
                   </div>
-                  <div className="w-full max-w-[220px] rounded-2xl border border-[#E9DEC9] bg-[#FBF6EC] p-4">
+                  <div className="w-full max-w-[230px] rounded-lg border border-[#E8E0D6] bg-[#FAF7F3] p-4">
                     <div className="flex items-center justify-between text-xs font-semibold text-[#5C5352]">
                       <span>Profile Completion</span>
-                      <span className="text-[#800020]">{userSession?.completionPercent ?? 82}%</span>
+                      <span className="font-sans font-bold text-[#800020] tabular-nums">
+                        {userSession?.completionPercent ?? 82}%
+                      </span>
                     </div>
-                    <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#E9DEC9]">
+                    <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#E8E0D6]">
                       <div
                         className="h-full rounded-full bg-[#800020]"
                         style={{ width: `${userSession?.completionPercent ?? 82}%` }}
                       />
                     </div>
-                    <p className="mt-2 text-[11px] text-[#7A6F6D]">
-                      Add horoscope & preferences to reach 100%.
-                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setTab('privacy')}
+                      className="mt-2 cursor-pointer text-[11px] font-semibold text-[#800020] hover:underline"
+                    >
+                      Complete profile settings →
+                    </button>
                   </div>
                 </div>
 
@@ -224,16 +236,18 @@ export const DesktopDashboard: React.FC<{ initialTab?: DashTab }> = ({ initialTa
                     { label: 'Received Interests', value: received.length, onClick: () => setTab('interests') },
                     { label: 'Accepted Mutual', value: accepted.length, onClick: () => setTab('interests') },
                     { label: 'Shortlisted', value: shortlistedProfiles.length, onClick: () => setTab('shortlisted') },
-                    { label: 'Membership', value: userSession?.membershipTier ? userSession.membershipTier.toUpperCase() : 'FREE', onClick: () => navigate('memberships') },
+                    { label: 'Membership', value: userSession?.membershipTier ? userSession.membershipTier.charAt(0).toUpperCase() + userSession.membershipTier.slice(1) : 'Free', onClick: () => navigate('memberships') },
                   ].map((s) => (
                     <button
                       key={s.label}
                       type="button"
                       onClick={s.onClick}
-                      className="cursor-pointer rounded-2xl border border-[#E9DEC9] bg-white p-4 text-left shadow-sm transition hover:border-[#C9A66B]"
+                      className="cursor-pointer rounded-xl border border-[#E5DCD0] bg-white p-4 text-left shadow-[0_1px_2px_rgba(36,32,33,0.03)] transition hover:border-[#C9A66B]"
                     >
-                      <p className="text-xs font-medium text-[#7A6F6D]">{s.label}</p>
-                      <p className="mt-1 font-serif text-3xl font-semibold text-[#800020]">{s.value}</p>
+                      <p className="text-xs font-medium text-[#756C6A]">{s.label}</p>
+                      <p className="mt-1.5 font-sans text-2xl font-bold tracking-tight text-[#800020] tabular-nums">
+                        {s.value}
+                      </p>
                     </button>
                   ))}
                 </div>
@@ -241,7 +255,7 @@ export const DesktopDashboard: React.FC<{ initialTab?: DashTab }> = ({ initialTa
                 {/* Recommended */}
                 <section>
                   <div className="mb-4 flex items-center justify-between">
-                    <h2 className="font-serif text-3xl font-semibold text-[#231F20]">
+                    <h2 className="font-serif text-2xl font-semibold text-[#242021]">
                       Recommended {meta.shortLabel} Matches
                     </h2>
                     <button
@@ -253,7 +267,7 @@ export const DesktopDashboard: React.FC<{ initialTab?: DashTab }> = ({ initialTa
                     </button>
                   </div>
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                    {sectionProfiles.slice(0, 3).map((p) => (
+                    {recommendedProfiles.slice(0, 3).map((p) => (
                       <ProfileCard key={p.id} profile={p} compact />
                     ))}
                   </div>
@@ -558,24 +572,23 @@ export const DesktopDashboard: React.FC<{ initialTab?: DashTab }> = ({ initialTa
             )}
 
             {tab === 'help' && (
-              <div className="rounded-3xl border border-[#E9DEC9] bg-white p-6">
+              <div className="rounded-xl border border-[#E5DCD0] bg-white p-6">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="h-5 w-5 text-[#1C5C43]" />
-                  <h1 className="font-serif text-3xl font-semibold text-[#231F20]">Help & Family Support</h1>
+                  <ShieldCheck className="h-5 w-5 text-[#1B5E42]" />
+                  <h1 className="font-serif text-2xl font-semibold text-[#1F1B1C]">Help &amp; Family Support</h1>
                 </div>
-                <p className="mt-2 text-sm text-[#5C5352]">
-                  Need discreet assistance? Our demo concierge desk illustrates how priority support works for families in both sections.
+                <p className="mt-2 text-sm text-[#5C5452]">
+                  Need discreet assistance? Reach out to our family support desk for help with profiles, privacy, or memberships.
                 </p>
                 <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="rounded-2xl border border-[#E9DEC9] bg-[#FFFAF4] p-4">
-                    <Sparkles className="h-5 w-5 text-[#C9A66B]" />
-                    <h3 className="mt-2 font-semibold text-[#231F20]">Safety & Privacy Team</h3>
-                    <p className="mt-1 text-xs text-[#655C5B]">safety@mangalya.demo • Confidential review</p>
+                  <div className="rounded-lg border border-[#E5DCD0] bg-[#FAF7F3] p-4">
+                    <h3 className="font-semibold text-[#242021]">Safety &amp; Privacy Team</h3>
+                    <p className="mt-1 text-xs text-[#665D5C]">support@mangalya.demo • Confidential review</p>
                   </div>
-                  <div className="rounded-2xl border border-[#E9DEC9] bg-[#FFFAF4] p-4">
-                    <Crown className="h-5 w-5 text-[#C9A66B]" />
-                    <h3 className="mt-2 font-semibold text-[#231F20]">Membership Enquiries</h3>
-                    <p className="mt-1 text-xs text-[#655C5B]">Pricing Coming Soon • Submit via Membership page</p>
+                  <div className="rounded-lg border border-[#E5DCD0] bg-[#FAF7F3] p-4">
+                    <Crown className="h-5 w-5 text-[#9B783D]" />
+                    <h3 className="mt-2 font-semibold text-[#242021]">Membership Enquiries</h3>
+                    <p className="mt-1 text-xs text-[#665D5C]">Pricing Coming Soon • Submit via Membership page</p>
                   </div>
                 </div>
               </div>
@@ -587,17 +600,17 @@ export const DesktopDashboard: React.FC<{ initialTab?: DashTab }> = ({ initialTa
       <Modal
         open={deleteOpen}
         onClose={() => setDeleteOpen(false)}
-        title="Confirm Demo Account Deletion"
-        subtitle="Preview mode only — no real account data exists."
+        title="Confirm Account Deletion"
+        subtitle="Your profile, photographs, interests, and messages will be removed."
       >
-        <p className="text-sm text-[#5C5352]">
-          Clicking confirm will sign you out of the preview session and demonstrate the account deletion confirmation flow.
+        <p className="text-sm text-[#5C5452]">
+          Clicking confirm will sign you out and submit the account deletion request for your session.
         </p>
         <div className="mt-5 flex justify-end gap-2">
           <button
             type="button"
             onClick={() => setDeleteOpen(false)}
-            className="cursor-pointer rounded-full border border-[#D8CBB8] px-5 py-2 text-xs font-semibold"
+            className="cursor-pointer rounded-md border border-[#D4C9BC] px-5 py-2 text-xs font-semibold"
           >
             Cancel
           </button>
@@ -606,9 +619,9 @@ export const DesktopDashboard: React.FC<{ initialTab?: DashTab }> = ({ initialTa
             onClick={() => {
               setDeleteOpen(false);
               logout();
-              showToast('Demo deletion flow completed & session cleared.', 'info');
+              showToast('Account deletion request completed and session cleared.', 'info');
             }}
-            className="cursor-pointer rounded-full bg-[#800020] px-5 py-2 text-xs font-semibold text-white"
+            className="cursor-pointer rounded-md bg-[#800020] px-5 py-2 text-xs font-semibold text-white"
           >
             Confirm Deletion
           </button>

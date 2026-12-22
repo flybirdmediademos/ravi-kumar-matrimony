@@ -4,7 +4,7 @@ import { useApp } from '../../context/AppContext';
 import { Logo } from '../ui/Logo';
 
 export const DesktopFooter: React.FC = () => {
-  const { navigate, switchCategory, setShowLoginModal } = useApp();
+  const { navigate, switchCategory, setShowLoginModal, userSession } = useApp();
 
   return (
     <footer className="border-t border-[#E9DEC9] bg-[#2D1018] text-[#EFE3D2]">
@@ -16,34 +16,36 @@ export const DesktopFooter: React.FC = () => {
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#E3D3BE]/80">
               Meaningful Connections. Beautiful Beginnings. Two dedicated, respectful Indian matrimonial experiences crafted around family values and privacy.
             </p>
-            <p className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#C9A66B]/35 bg-[#FFFAF4]/5 px-3 py-1 text-[11px] font-medium text-[#E8D4AE]">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Temporary Brand • Preview Build
-            </p>
           </div>
 
           {/* Dedicated Sections */}
           <div>
-            <h4 className="font-serif text-xl font-semibold text-[#FFFAF4]">Matrimonial Sections</h4>
+            <h4 className="font-serif text-xl font-semibold text-[#FFFAF4]">
+              {userSession ? 'Your Section' : 'Matrimonial Sections'}
+            </h4>
             <ul className="mt-4 space-y-2.5 text-sm text-[#E3D3BE]/80">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => switchCategory('never-married', true)}
-                  className="cursor-pointer transition hover:text-[#E8D4AE]"
-                >
-                  Never Married — Begin Your Forever
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => switchCategory('second-marriage', true)}
-                  className="cursor-pointer transition hover:text-[#E8D4AE]"
-                >
-                  Second Marriage — A New Beginning
-                </button>
-              </li>
+              {(!userSession || userSession.category === 'never-married') && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => switchCategory('never-married', true)}
+                    className="cursor-pointer transition hover:text-[#E8D4AE]"
+                  >
+                    Never Married — Begin Your Forever
+                  </button>
+                </li>
+              )}
+              {(!userSession || userSession.category === 'second-marriage') && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => switchCategory('second-marriage', true)}
+                    className="cursor-pointer transition hover:text-[#E8D4AE]"
+                  >
+                    Second Marriage — A New Beginning
+                  </button>
+                </li>
+              )}
               <li>
                 <button
                   type="button"
@@ -93,7 +95,7 @@ export const DesktopFooter: React.FC = () => {
                   onClick={() => navigate('admin')}
                   className="cursor-pointer transition hover:text-[#E8D4AE]"
                 >
-                  Admin Dashboard (Preview)
+                  Admin Portal
                 </button>
               </li>
               <li>
@@ -111,23 +113,23 @@ export const DesktopFooter: React.FC = () => {
             <ul className="mt-4 space-y-3 text-sm text-[#E3D3BE]/80">
               <li className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#C9A66B]" />
-                <span>Mylapore, Chennai & Indiranagar, Bengaluru (Sample Office)</span>
+                <span>Mylapore, Chennai &amp; Indiranagar, Bengaluru</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="h-4 w-4 shrink-0 text-[#C9A66B]" />
-                <span>+91 44 0000 0000 (Demo Support)</span>
+                <span>+91 44 0000 0000</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="h-4 w-4 shrink-0 text-[#C9A66B]" />
-                <span>concierge@mangalya.demo</span>
+                <span>support@mangalya.demo</span>
               </li>
             </ul>
           </div>
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-[#E8D4AE]/15 pt-6 text-xs text-[#E3D3BE]/65 sm:flex-row">
-          <p>© {new Date().getFullYear()} Mangalya Heritage Matrimony (Temporary Brand Name). All demo profiles are fictional.</p>
-          <p>Pricing Coming Soon • No Live Payments Active</p>
+          <p>© {new Date().getFullYear()} Mangalya Heritage Matrimony. Sample profiles shown for illustration.</p>
+          <p>Pricing Coming Soon</p>
         </div>
       </div>
     </footer>

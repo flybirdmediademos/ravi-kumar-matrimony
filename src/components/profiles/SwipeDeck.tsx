@@ -98,9 +98,8 @@ export const SwipeDeck: React.FC<SwipeDeckProps> = ({ profiles }) => {
             <div className="absolute left-4 right-4 top-4 flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 {current.verification.isVerifiedProfile && <VerifiedBadge />}
-                <DemoTag subtle label="Demo" />
               </div>
-              <span className="rounded-full bg-[#231F20]/55 px-2.5 py-0.5 text-[11px] font-semibold text-[#FFFAF4] backdrop-blur-sm">
+              <span className="rounded-full bg-[#231F20]/55 px-2.5 py-0.5 text-[11px] font-semibold text-[#FFFAF4] backdrop-blur-sm tabular-nums">
                 {index + 1} / {profiles.length}
               </span>
             </div>

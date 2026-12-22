@@ -78,7 +78,7 @@ const DEMO_USERS: Record<MatrimonialCategory, DemoUserSession> = {
     profileCode: 'MG-NM-1099',
     category: 'never-married',
     gender: 'Male',
-    avatar: '/images/nm-male-2.jpg',
+    avatar: '',
     membershipTier: 'gold',
     completionPercent: 86,
     isDemo: true,
@@ -91,7 +91,7 @@ const DEMO_USERS: Record<MatrimonialCategory, DemoUserSession> = {
     profileCode: 'MG-SM-2099',
     category: 'second-marriage',
     gender: 'Male',
-    avatar: '/images/sm-male-1.jpg',
+    avatar: '',
     membershipTier: 'gold',
     completionPercent: 90,
     isDemo: true,
@@ -211,7 +211,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     ...NEVER_MARRIED_PROFILES,
     ...SECOND_MARRIAGE_PROFILES,
   ]);
-  const [activeCategory, setActiveCategory] = useState<MatrimonialCategory>('never-married');
+  const [activeCategory, setActiveCategory] = useState<MatrimonialCategory>(
+    () => persisted.userSession?.category ?? 'never-married'
+  );
   const [view, setView] = useState<AppView>('landing');
   const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
   const [activeChatProfileId, setActiveChatProfileId] = useState<string | null>(null);
@@ -352,6 +354,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const navigate: AppContextValue['navigate'] = (nextView, opts) => {
     if (opts?.category && opts.category !== activeCategory) {
+      if (userSession?.isLoggedIn && opts.category !== userSession.category) {
+        showToast(
+          `Your profile belongs exclusively to ${
+            userSession.category === 'never-married' ? 'Never Married' : 'Second Marriage'
+          }. Sign out to view the other section.`,
+          'warning'
+        );
+        return;
+      }
       setActiveCategory(opts.category);
       setActiveChatProfileId(null);
       triggerBriefSkeleton();
@@ -368,14 +379,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const switchCategory = (category: MatrimonialCategory, goToSectionHome = false) => {
+    // Strictly lock logged-in profiles to their own single section
+    if (userSession?.isLoggedIn && category !== userSession.category) {
+      showToast(
+        `Your account belongs exclusively to ${
+          userSession.category === 'never-married' ? 'Never Married' : 'Second Marriage'
+        }. Sign out to switch sections.`,
+        'warning'
+      );
+      return;
+    }
     if (category === activeCategory && !goToSectionHome) return;
     setActiveCategory(category);
     setSelectedProfileId(null);
     setActiveChatProfileId(null);
-    // Keep logged-in demo user strictly synced to their section view
-    if (userSession?.isDemo && userSession.category !== category) {
-      setUserSession(DEMO_USERS[category]);
-    }
     triggerBriefSkeleton();
     if (goToSectionHome) {
       setView('section-home');

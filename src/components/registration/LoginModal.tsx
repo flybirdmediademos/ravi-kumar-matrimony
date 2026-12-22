@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, ShieldCheck, Smartphone, Sparkles } from 'lucide-react';
+import { ArrowRight, ShieldCheck, Smartphone } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Modal } from '../ui/Modal';
 
@@ -39,30 +39,30 @@ export const LoginModal: React.FC = () => {
       title="Welcome Back to Mangalya"
       subtitle="Choose an instant demo dashboard or preview the mobile OTP sign-in flow."
     >
-      {/* Instant Demo Logins */}
-      <div className="space-y-2.5 rounded-2xl border border-[#C9A66B]/60 bg-[#FBF6EC] p-4">
-        <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#7D5E29]">
-          <Sparkles className="h-3.5 w-3.5" /> Instant Demo Login (No OTP Required)
+      {/* Quick Member Accounts */}
+      <div className="space-y-2.5 rounded-lg border border-[#E5DCD0] bg-[#FAF7F3] p-4">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#665D5C]">
+          Quick Preview Login
         </p>
         <button
           type="button"
           onClick={() => loginAsDemo('never-married')}
-          className="flex w-full cursor-pointer items-center justify-between rounded-xl bg-[#800020] px-4 py-3 text-left text-xs font-semibold text-[#FFFAF4] transition hover:bg-[#5C0017]"
+          className="flex w-full cursor-pointer items-center justify-between rounded-md bg-[#800020] px-4 py-3 text-left text-xs font-semibold text-white transition hover:bg-[#5E0018]"
         >
           <div>
-            <p className="text-sm font-bold">Never Married Demo Dashboard</p>
-            <p className="text-[11px] font-normal text-[#F2E0BE]">Signed in as Siddharth (MG-NM-1099)</p>
+            <p className="text-sm font-semibold">Never Married Account</p>
+            <p className="text-[11px] font-normal text-white/80">Siddharth Rao • MG-NM-1099</p>
           </div>
           <ArrowRight className="h-4 w-4" />
         </button>
         <button
           type="button"
           onClick={() => loginAsDemo('second-marriage')}
-          className="flex w-full cursor-pointer items-center justify-between rounded-xl border border-[#800020]/30 bg-white px-4 py-3 text-left text-xs font-semibold text-[#800020] transition hover:bg-[#F7ECEF]"
+          className="flex w-full cursor-pointer items-center justify-between rounded-md border border-[#800020]/35 bg-white px-4 py-3 text-left text-xs font-semibold text-[#800020] transition hover:bg-[#F8EFF1]"
         >
           <div>
-            <p className="text-sm font-bold">Second Marriage Demo Dashboard</p>
-            <p className="text-[11px] font-normal text-[#655C5B]">Signed in as Sandeep (MG-SM-2099)</p>
+            <p className="text-sm font-semibold">Second Marriage Account</p>
+            <p className="text-[11px] font-normal text-[#665D5C]">Sandeep Iyer • MG-SM-2099</p>
           </div>
           <ArrowRight className="h-4 w-4" />
         </button>
