@@ -27,19 +27,34 @@ export const LandingPage: React.FC = () => {
     userSession,
   } = useApp();
 
-  const [featuredTab, setFeaturedTab] = useState<MatrimonialCategory>('never-married');
-  const [membershipTab, setMembershipTab] = useState<MatrimonialCategory>('never-married');
+  const [featuredTab, setFeaturedTab] = useState<MatrimonialCategory>(
+    userSession?.category ?? 'never-married'
+  );
+  const [membershipTab, setMembershipTab] = useState<MatrimonialCategory>(
+    userSession?.category ?? 'never-married'
+  );
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [contactMsg, setContactMsg] = useState({ name: '', email: '', note: '' });
 
+  const activeFeaturedTab: MatrimonialCategory = userSession ? userSession.category : featuredTab;
+  const activeMembershipTab: MatrimonialCategory = userSession ? userSession.category : membershipTab;
+
   // Strictly separated — never mixed in the same grid! Prioritize profiles with photographs.
   const featuredProfiles = [...allProfiles]
-    .filter((p) => p.category === featuredTab && p.approvalStatus === 'approved' && p.isFeatured)
+    .filter(
+      (p) =>
+        p.category === activeFeaturedTab &&
+        p.approvalStatus === 'approved' &&
+        p.isFeatured &&
+        (!userSession || p.gender !== userSession.gender)
+    )
     .sort((a, b) => (b.photos.length > 0 ? 1 : 0) - (a.photos.length > 0 ? 1 : 0))
     .slice(0, 3);
 
-  const visiblePlans = membershipPlans.filter((p) => p.category === membershipTab);
-  const publishedStories = successStories.filter((s) => s.isPublished);
+  const visiblePlans = membershipPlans.filter((p) => p.category === activeMembershipTab);
+  const publishedStories = successStories.filter(
+    (s) => s.isPublished && (!userSession || s.category === userSession.category)
+  );
 
   const handleEnterSection = (category: MatrimonialCategory) => {
     switchCategory(category, true);
@@ -56,14 +71,24 @@ export const LandingPage: React.FC = () => {
     <div className="min-h-screen bg-[#FAF7F3] text-[#242021]">
       {/* Mobile-only minimal top bar */}
       <div className="flex items-center justify-between border-b border-[#E5DCD0] bg-white px-4 py-3 md:hidden">
-        <Logo onClick={() => navigate('landing')} />
-        <button
-          type="button"
-          onClick={() => setShowLoginModal(true)}
-          className="cursor-pointer rounded-md border border-[#D4C9BC] px-3.5 py-1.5 text-xs font-semibold text-[#800020]"
-        >
-          Login
-        </button>
+        <Logo onClick={() => navigate(userSession ? 'section-home' : 'landing')} />
+        {userSession ? (
+          <button
+            type="button"
+            onClick={() => navigate('section-home')}
+            className="cursor-pointer rounded-md bg-[#800020] px-3.5 py-1.5 text-xs font-semibold text-white"
+          >
+            Open App
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setShowLoginModal(true)}
+            className="cursor-pointer rounded-md border border-[#D4C9BC] px-3.5 py-1.5 text-xs font-semibold text-[#800020]"
+          >
+            Login
+          </button>
+        )}
       </div>
 
       {/* EDITORIAL SPLIT HERO — Clean photograph, zero dark fog over faces */}
@@ -120,61 +145,65 @@ export const LandingPage: React.FC = () => {
               )}
             </div>
 
-            {/* Two Prominent Matrimonial Selection Cards */}
-            <div className="mt-8 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={() => handleEnterSection('never-married')}
-                className="group flex cursor-pointer flex-col overflow-hidden rounded-lg border border-[#E0D6CA] bg-[#FAF7F3] text-left transition hover:border-[#800020]"
-              >
-                <div className="relative h-28 w-full overflow-hidden bg-[#EFEAE3]">
-                  <img
-                    src="/images/hero-never-married.jpg"
-                    alt="Never Married matrimony"
-                    className="photo-natural h-full w-full object-cover object-[center_22%] transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
-                </div>
-                <div className="flex flex-1 flex-col p-3.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-serif text-[19px] font-semibold text-[#1F1B1C]">
-                      Never Married
-                    </span>
-                    <ArrowRight className="h-4 w-4 text-[#800020] transition-transform group-hover:translate-x-0.5" />
+            {/* Matrimonial Selection Cards — guests see both; logged-in users ONLY see their own section */}
+            <div className={`mt-8 grid grid-cols-1 gap-3.5 ${userSession ? 'max-w-sm' : 'sm:grid-cols-2'}`}>
+              {(!userSession || userSession.category === 'never-married') && (
+                <button
+                  type="button"
+                  onClick={() => handleEnterSection('never-married')}
+                  className="group flex cursor-pointer flex-col overflow-hidden rounded-lg border border-[#E0D6CA] bg-[#FAF7F3] text-left transition hover:border-[#800020]"
+                >
+                  <div className="relative h-28 w-full overflow-hidden bg-[#EFEAE3]">
+                    <img
+                      src="/images/hero-never-married.jpg"
+                      alt="Never Married matrimony"
+                      className="h-full w-full object-cover object-[center_18%] transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
                   </div>
-                  <p className="mt-0.5 text-xs font-medium text-[#800020]">Begin Your Forever</p>
-                  <p className="mt-1.5 text-[11.5px] leading-snug text-[#615856]">
-                    For unmarried men and women seeking their first marriage.
-                  </p>
-                </div>
-              </button>
+                  <div className="flex flex-1 flex-col p-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-serif text-[19px] font-semibold text-[#1F1B1C]">
+                        Never Married
+                      </span>
+                      <ArrowRight className="h-4 w-4 text-[#800020] transition-transform group-hover:translate-x-0.5" />
+                    </div>
+                    <p className="mt-0.5 text-xs font-medium text-[#800020]">Begin Your Forever</p>
+                    <p className="mt-1.5 text-[11.5px] leading-snug text-[#615856]">
+                      For unmarried men and women seeking their first marriage.
+                    </p>
+                  </div>
+                </button>
+              )}
 
-              <button
-                type="button"
-                onClick={() => handleEnterSection('second-marriage')}
-                className="group flex cursor-pointer flex-col overflow-hidden rounded-lg border border-[#E0D6CA] bg-[#FAF7F3] text-left transition hover:border-[#800020]"
-              >
-                <div className="relative h-28 w-full overflow-hidden bg-[#EFEAE3]">
-                  <img
-                    src="/images/hero-second-marriage.jpg"
-                    alt="Second Marriage matrimony"
-                    className="photo-natural h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
-                </div>
-                <div className="flex flex-1 flex-col p-3.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-serif text-[19px] font-semibold text-[#1F1B1C]">
-                      Second Marriage
-                    </span>
-                    <ArrowRight className="h-4 w-4 text-[#800020] transition-transform group-hover:translate-x-0.5" />
+              {(!userSession || userSession.category === 'second-marriage') && (
+                <button
+                  type="button"
+                  onClick={() => handleEnterSection('second-marriage')}
+                  className="group flex cursor-pointer flex-col overflow-hidden rounded-lg border border-[#E0D6CA] bg-[#FAF7F3] text-left transition hover:border-[#800020]"
+                >
+                  <div className="relative h-28 w-full overflow-hidden bg-[#EFEAE3]">
+                    <img
+                      src="/images/hero-second-marriage.jpg"
+                      alt="Second Marriage matrimony"
+                      className="h-full w-full object-cover object-[center_16%] transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
                   </div>
-                  <p className="mt-0.5 text-xs font-medium text-[#7A5B2A]">
-                    A Beautiful New Beginning
-                  </p>
-                  <p className="mt-1.5 text-[11.5px] leading-snug text-[#615856]">
-                    Respectful space for divorced, widowed &amp; separated members.
-                  </p>
-                </div>
-              </button>
+                  <div className="flex flex-1 flex-col p-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-serif text-[19px] font-semibold text-[#1F1B1C]">
+                        Second Marriage
+                      </span>
+                      <ArrowRight className="h-4 w-4 text-[#800020] transition-transform group-hover:translate-x-0.5" />
+                    </div>
+                    <p className="mt-0.5 text-xs font-medium text-[#7A5B2A]">
+                      A Beautiful New Beginning
+                    </p>
+                    <p className="mt-1.5 text-[11.5px] leading-snug text-[#615856]">
+                      Respectful space for divorced, widowed &amp; separated members.
+                    </p>
+                  </div>
+                </button>
+              )}
             </div>
           </div>
 
@@ -184,7 +213,7 @@ export const LandingPage: React.FC = () => {
               <img
                 src="/images/hero-desktop.jpg"
                 alt="South Indian bride and groom in traditional wedding attire"
-                className="photo-natural aspect-[4/3] w-full object-cover object-[center_20%] lg:aspect-[5/4]"
+                className="aspect-[4/3] w-full object-cover object-[center_18%] lg:aspect-[5/4]"
               />
             </div>
             <p className="mt-2.5 text-right text-[11.5px] text-[#7A716E]">
@@ -216,36 +245,40 @@ export const LandingPage: React.FC = () => {
         <div className="flex flex-col justify-between gap-4 border-b border-[#E5DCD0] pb-4 sm:flex-row sm:items-end">
           <div>
             <h2 className="font-serif text-3xl font-semibold text-[#1F1B1C]">
-              Featured Profiles
+              Featured {userSession ? (activeFeaturedTab === 'never-married' ? 'Never Married ' : 'Second Marriage ') : ''}Profiles
             </h2>
             <p className="mt-1 text-sm text-[#665D5C]">
-              Explore Never Married and Second Marriage profiles separately.
+              {userSession
+                ? `Matches selected exclusively for your ${activeFeaturedTab === 'never-married' ? 'Never Married' : 'Second Marriage'} account.`
+                : 'Explore Never Married and Second Marriage profiles separately.'}
             </p>
           </div>
 
-          <div className="flex items-center gap-6" role="tablist">
-            {(
-              [
-                { id: 'never-married', label: 'Never Married' },
-                { id: 'second-marriage', label: 'Second Marriage' },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={featuredTab === tab.id}
-                onClick={() => setFeaturedTab(tab.id)}
-                className={`-mb-[17px] cursor-pointer border-b-2 pb-3 text-sm font-semibold transition ${
-                  featuredTab === tab.id
-                    ? 'border-[#800020] text-[#800020]'
-                    : 'border-transparent text-[#6B6260] hover:text-[#242021]'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
+          {!userSession && (
+            <div className="flex items-center gap-6" role="tablist">
+              {(
+                [
+                  { id: 'never-married', label: 'Never Married' },
+                  { id: 'second-marriage', label: 'Second Marriage' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={featuredTab === tab.id}
+                  onClick={() => setFeaturedTab(tab.id)}
+                  className={`-mb-[17px] cursor-pointer border-b-2 pb-3 text-sm font-semibold transition ${
+                    featuredTab === tab.id
+                      ? 'border-[#800020] text-[#800020]'
+                      : 'border-transparent text-[#6B6260] hover:text-[#242021]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -257,10 +290,10 @@ export const LandingPage: React.FC = () => {
         <div className="mt-8 flex justify-end">
           <button
             type="button"
-            onClick={() => handleEnterSection(featuredTab)}
+            onClick={() => handleEnterSection(activeFeaturedTab)}
             className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-[#800020] hover:underline"
           >
-            Browse all {featuredTab === 'never-married' ? 'Never Married' : 'Second Marriage'} profiles
+            Browse all {activeFeaturedTab === 'never-married' ? 'Never Married' : 'Second Marriage'} profiles
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>
@@ -370,35 +403,39 @@ export const LandingPage: React.FC = () => {
         <div className="flex flex-col justify-between gap-4 border-b border-[#E5DCD0] pb-4 sm:flex-row sm:items-end">
           <div>
             <h2 className="font-serif text-3xl font-semibold text-[#1F1B1C]">
-              Membership Plans
+              {userSession ? `${activeMembershipTab === 'never-married' ? 'Never Married' : 'Second Marriage'} Membership Plans` : 'Membership Plans'}
             </h2>
             <p className="mt-1 text-sm text-[#665D5C]">
-              Three separate plans for each section. Membership benefits stay within your chosen section.
+              {userSession
+                ? `Plans tailored specifically for your ${activeMembershipTab === 'never-married' ? 'Never Married' : 'Second Marriage'} section.`
+                : 'Three separate plans for each section. Membership benefits stay within your chosen section.'}
             </p>
           </div>
-          <div className="flex items-center gap-6" role="tablist">
-            {(
-              [
-                { id: 'never-married', label: 'Never Married' },
-                { id: 'second-marriage', label: 'Second Marriage' },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={membershipTab === tab.id}
-                onClick={() => setMembershipTab(tab.id)}
-                className={`-mb-[17px] cursor-pointer border-b-2 pb-3 text-sm font-semibold transition ${
-                  membershipTab === tab.id
-                    ? 'border-[#800020] text-[#800020]'
-                    : 'border-transparent text-[#6B6260] hover:text-[#242021]'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
+          {!userSession && (
+            <div className="flex items-center gap-6" role="tablist">
+              {(
+                [
+                  { id: 'never-married', label: 'Never Married' },
+                  { id: 'second-marriage', label: 'Second Marriage' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={membershipTab === tab.id}
+                  onClick={() => setMembershipTab(tab.id)}
+                  className={`-mb-[17px] cursor-pointer border-b-2 pb-3 text-sm font-semibold transition ${
+                    membershipTab === tab.id
+                      ? 'border-[#800020] text-[#800020]'
+                      : 'border-transparent text-[#6B6260] hover:text-[#242021]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -422,7 +459,7 @@ export const LandingPage: React.FC = () => {
               <div className="my-5 border-y border-[#EFEAE2] py-3">
                 <p className="text-sm font-semibold text-[#800020]">Pricing Coming Soon</p>
                 <p className="mt-0.5 text-xs text-[#756C6A]">
-                  {membershipTab === 'never-married' ? 'Never Married' : 'Second Marriage'} section only
+                  {activeMembershipTab === 'never-married' ? 'Never Married' : 'Second Marriage'} section only
                 </p>
               </div>
 

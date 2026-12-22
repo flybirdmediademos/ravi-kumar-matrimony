@@ -41,9 +41,9 @@
   }
 }
 
-/* Natural camera-like toning for portrait photography */
+/* Preserve authentic DSLR color rendering */
 .photo-natural {
-  filter: saturate(0.92) contrast(1.02);
+  filter: none;
 }
 
 /* Safe area helpers for mobile app shell / PWA */

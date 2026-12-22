@@ -214,7 +214,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [activeCategory, setActiveCategory] = useState<MatrimonialCategory>(
     () => persisted.userSession?.category ?? 'never-married'
   );
-  const [view, setView] = useState<AppView>('landing');
+  const [view, setView] = useState<AppView>(() => {
+    if (persisted.userSession?.isLoggedIn) {
+      return typeof window !== 'undefined' && window.innerWidth < 768
+        ? 'section-home'
+        : 'dashboard';
+    }
+    return 'landing';
+  });
   const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
   const [activeChatProfileId, setActiveChatProfileId] = useState<string | null>(null);
   const [isLoadingSection, setIsLoadingSection] = useState(false);

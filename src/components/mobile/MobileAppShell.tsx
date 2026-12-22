@@ -23,7 +23,6 @@ import { FilterPanelContent } from '../desktop/DesktopSearch';
 import { MessagingInterface } from '../desktop/DesktopMessages';
 import { ProfileCard } from '../profiles/ProfileCard';
 import { SwipeDeck } from '../profiles/SwipeDeck';
-import { CategoryBadge, DemoTag } from '../ui/Badge';
 import { BottomSheet } from '../ui/BottomSheet';
 import { SectionSwitcher } from '../ui/SectionSwitcher';
 import { ProfileCardSkeleton } from '../ui/Skeleton';
@@ -62,6 +61,14 @@ export const MobileAppShell: React.FC<{ children?: React.ReactNode }> = ({ child
 
   const meta = matrimonyService.getCategoryMeta(activeCategory);
   const searchResults = matrimonyService.searchProfiles(allProfiles, activeCategory, activeFilters, blockedIds);
+  const discoveryPool = [...sectionProfiles]
+    .filter((p) => (userSession ? p.gender !== userSession.gender : true))
+    .sort((a, b) => {
+      const aHas = a.photos.length > 0 ? 1 : 0;
+      const bHas = b.photos.length > 0 ? 1 : 0;
+      if (aHas !== bHas) return bHas - aHas;
+      return b.matchScore - a.matchScore;
+    });
 
   const myId = userSession?.userId ?? (activeCategory === 'never-married' ? 'demo-user-nm' : 'demo-user-sm');
   const sectionInterests = interests.filter((i) => i.category === activeCategory);
@@ -83,55 +90,48 @@ export const MobileAppShell: React.FC<{ children?: React.ReactNode }> = ({ child
     allProfiles.find((p) => p.id === id && p.category === activeCategory);
 
   return (
-    <div className="min-h-[100dvh] bg-[#FFFAF4] md:hidden">
-      {/* Compact Native-Style Mobile Header */}
-      <header className="sticky top-0 z-30 border-b border-[#E9DEC9] bg-[#FFFAF4]/95 px-4 pb-2.5 pt-safe pt-2.5 backdrop-blur-md">
+    <div className="min-h-[100dvh] bg-[#FAF7F3] md:hidden">
+      {/* Clean Native Mobile Header */}
+      <header className="sticky top-0 z-30 border-b border-[#E5DCD0] bg-white/95 px-4 pb-2.5 pt-safe pt-2.5 backdrop-blur-md">
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => navigate('my-profile')}
             className="flex cursor-pointer items-center gap-2.5"
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#C9A66B] bg-[#800020] text-[#FFFAF4]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#800020] text-white">
               {userSession?.avatar ? (
                 <img src={userSession.avatar} alt={userSession.firstName} className="h-full w-full object-cover object-top" />
               ) : (
-                <span className="font-serif text-lg font-semibold">M</span>
+                <span className="font-sans text-sm font-semibold">
+                  {(userSession?.firstName ?? 'M').slice(0, 1).toUpperCase()}
+                </span>
               )}
             </div>
             <div className="text-left leading-tight">
-              <p className="font-serif text-lg font-semibold text-[#800020]">Mangalya</p>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#9B783D]">
+              <p className="font-serif text-[17px] font-semibold text-[#800020]">Mangalya</p>
+              <p className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[#665D5C]">
+                {userSession && <Lock className="h-2.5 w-2.5 text-[#9B783D]" />}
                 {meta.shortLabel}
               </p>
             </div>
           </button>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setNotifOpen(true)}
-              aria-label="Notifications"
-              className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#E9DEC9] bg-white text-[#231F20]"
-            >
-              <Bell className="h-4 w-4" />
-              {unreadNotificationCount > 0 && (
-                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#800020]" />
-              )}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setNotifOpen(true)}
+            aria-label="Notifications"
+            className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#E5DCD0] bg-white text-[#242021]"
+          >
+            <Bell className="h-4 w-4" />
+            {unreadNotificationCount > 0 && (
+              <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#800020]" />
+            )}
+          </button>
         </div>
 
-        {/* Dedicated Section Switcher (guests only — locked single section when profile is signed in) */}
-        {userSession ? (
-          <div className="mt-2 flex items-center justify-between rounded-full border border-[#E9DEC9] bg-[#FBF6EC] px-3 py-1.5">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#800020]">
-              <Lock className="h-3 w-3 text-[#9B783D]" />
-              {meta.label} Section
-            </span>
-            <span className="text-[10px] font-medium text-[#7A6F6D]">Dedicated Account</span>
-          </div>
-        ) : (
+        {/* Section switcher shown ONLY for guests — locked to single section once signed in */}
+        {!userSession && (
           <div className="mt-2.5">
             <SectionSwitcher
               active={activeCategory}
@@ -143,72 +143,55 @@ export const MobileAppShell: React.FC<{ children?: React.ReactNode }> = ({ child
         )}
       </header>
 
-      {/* Main Content Area (no large footer inside logged-in mobile app!) */}
+      {/* Main Content Area (no website footer inside mobile app) */}
       <main className="pb-24">
         {children ? (
           children
         ) : view === 'section-home' ? (
           <div className="space-y-6 px-4 pt-4">
-            {/* Compact Hero Card */}
-            <div className="relative overflow-hidden rounded-3xl bg-[#3A0C18] p-5 text-[#FFFAF4] shadow-luxury">
-              <img
-                src={meta.heroImage}
-                alt={meta.label}
-                className="absolute inset-0 h-full w-full object-cover opacity-35"
-              />
-              <div className="relative">
-                <CategoryBadge category={activeCategory} inverted />
-                <h1 className="mt-2.5 font-serif text-2xl font-semibold leading-snug">
-                  {activeCategory === 'never-married'
-                    ? 'Begin Your Forever'
-                    : 'Every new beginning deserves a beautiful story.'}
-                </h1>
-                <div className="mt-3 flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => navigate('search')}
-                    className="cursor-pointer rounded-full bg-[#C9A66B] px-4 py-1.5 text-xs font-bold text-[#231F20]"
-                  >
-                    Filter Matches
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigate('memberships')}
-                    className="cursor-pointer rounded-full border border-[#FFFAF4]/40 bg-[#FFFAF4]/10 px-4 py-1.5 text-xs font-semibold text-[#FFFAF4]"
-                  >
-                    Plans
-                  </button>
-                </div>
+            {/* Clean compact intro strip */}
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-[#E5DCD0] bg-white px-4 py-3.5">
+              <div className="min-w-0">
+                <p className="truncate font-serif text-[17px] font-semibold text-[#1F1B1C]">
+                  {activeCategory === 'never-married' ? 'Begin Your Forever' : 'A Beautiful New Beginning'}
+                </p>
+                <p className="truncate text-[11.5px] text-[#665D5C]">
+                  {discoveryPool.length} {meta.shortLabel.toLowerCase()} matches available
+                </p>
               </div>
+              <button
+                type="button"
+                onClick={() => navigate('search')}
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#D4C9BC] bg-[#FAF7F3] px-3 py-1.5 text-xs font-semibold text-[#242021]"
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5 text-[#800020]" /> Filter
+              </button>
             </div>
 
             {/* Swipeable Discovery Deck */}
             <section>
-              <div className="mb-3 flex items-center justify-between">
-                <div>
-                  <h2 className="font-serif text-2xl font-semibold text-[#231F20]">Discover Matches</h2>
-                  <p className="text-[11px] text-[#655C5B]">Swipe right to send interest, left for next</p>
-                </div>
-                <DemoTag label="Demo" />
+              <div className="mb-3">
+                <h2 className="font-serif text-xl font-semibold text-[#1F1B1C]">Suggested Matches</h2>
+                <p className="text-[11.5px] text-[#665D5C]">Swipe right to send interest, left for next</p>
               </div>
-              {isLoadingSection ? <ProfileCardSkeleton /> : <SwipeDeck profiles={sectionProfiles} />}
+              {isLoadingSection ? <ProfileCardSkeleton /> : <SwipeDeck profiles={discoveryPool} />}
             </section>
 
-            {/* Horizontal Verified Strip */}
+            {/* Horizontal Recently Joined Strip */}
             <section>
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="font-serif text-2xl font-semibold text-[#231F20]">Recently Joined</h2>
+                <h2 className="font-serif text-xl font-semibold text-[#1F1B1C]">Recently Joined</h2>
                 <button
                   type="button"
                   onClick={() => navigate('search')}
                   className="cursor-pointer text-xs font-semibold text-[#800020]"
                 >
-                  See all
+                  See all →
                 </button>
               </div>
               <div className="flex gap-3.5 overflow-x-auto pb-2 no-scrollbar">
-                {sectionProfiles.map((p) => (
-                  <div key={p.id} className="w-[240px] shrink-0">
+                {discoveryPool.map((p) => (
+                  <div key={p.id} className="w-[238px] shrink-0">
                     <ProfileCard profile={p} compact />
                   </div>
                 ))}
@@ -412,62 +395,64 @@ export const MobileAppShell: React.FC<{ children?: React.ReactNode }> = ({ child
         ) : (
           /* MY PROFILE TAB */
           <div className="space-y-4 px-4 pt-4">
-            <div className="rounded-3xl bg-[#5C0017] p-5 text-[#FFFAF4]">
+            <div className="rounded-xl bg-[#5C0017] p-5 text-white">
               <div className="flex items-center gap-3.5">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#C9A66B] bg-[#FFFAF4]/15">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#E8D4AE]/60 bg-white/15">
                   {userSession?.avatar ? (
                     <img src={userSession.avatar} alt={userSession.firstName} className="h-full w-full object-cover object-top" />
                   ) : (
-                    <User className="h-7 w-7 text-[#E8D4AE]" />
+                    <span className="font-sans text-lg font-semibold text-white">
+                      {(userSession?.firstName ?? 'G').slice(0, 1).toUpperCase()}
+                    </span>
                   )}
                 </div>
                 <div>
-                  <h2 className="font-serif text-2xl font-semibold">
-                    {userSession?.name ?? 'Guest Preview'}
+                  <h2 className="font-sans text-base font-semibold text-white">
+                    {userSession?.name ?? 'Guest Member'}
                   </h2>
-                  <p className="text-xs text-[#E8D4AE]">
-                    {userSession?.profileCode ?? 'Demo Visitor'} • {meta.label}
+                  <p className="text-xs text-[#E8D4AE] tabular-nums">
+                    {userSession?.profileCode ?? 'Member Account'} • {meta.label}
                   </p>
                 </div>
               </div>
               <div className="mt-4">
-                <div className="flex justify-between text-[11px] text-[#F2E0BE]">
+                <div className="flex justify-between text-[11px] text-white/85 tabular-nums">
                   <span>Profile Completion</span>
                   <span>{userSession?.completionPercent ?? 82}%</span>
                 </div>
-                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#FFFAF4]/20">
-                  <div className="h-full rounded-full bg-[#C9A66B]" style={{ width: `${userSession?.completionPercent ?? 82}%` }} />
+                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/20">
+                  <div className="h-full rounded-full bg-[#E8D4AE]" style={{ width: `${userSession?.completionPercent ?? 82}%` }} />
                 </div>
               </div>
             </div>
 
-            <div className="divide-y divide-[#F2E9DB] overflow-hidden rounded-3xl border border-[#E9DEC9] bg-white">
+            <div className="divide-y divide-[#F0EAE2] overflow-hidden rounded-xl border border-[#E5DCD0] bg-white">
               <button
                 type="button"
                 onClick={() => navigate('memberships')}
                 className="flex w-full cursor-pointer items-center justify-between px-4 py-3.5 text-left"
               >
-                <span className="flex items-center gap-3 text-sm font-semibold text-[#231F20]">
-                  <Crown className="h-4 w-4 text-[#C9A66B]" /> {meta.shortLabel} Memberships
+                <span className="flex items-center gap-3 text-sm font-medium text-[#242021]">
+                  <Crown className="h-4 w-4 text-[#9B783D]" /> {meta.shortLabel} Memberships
                 </span>
-                <span className="text-[11px] font-semibold text-[#800020]">Coming Soon</span>
+                <span className="text-[11px] font-medium text-[#800020]">Pricing Soon</span>
               </button>
               <button
                 type="button"
                 onClick={() => navigate('register')}
                 className="flex w-full cursor-pointer items-center justify-between px-4 py-3.5 text-left"
               >
-                <span className="flex items-center gap-3 text-sm font-semibold text-[#231F20]">
+                <span className="flex items-center gap-3 text-sm font-medium text-[#242021]">
                   <UserPlus className="h-4 w-4 text-[#800020]" /> Register New Profile
                 </span>
               </button>
               <button
                 type="button"
-                onClick={() => navigate('landing')}
+                onClick={() => navigate(userSession ? 'section-home' : 'landing')}
                 className="flex w-full cursor-pointer items-center justify-between px-4 py-3.5 text-left"
               >
-                <span className="flex items-center gap-3 text-sm font-semibold text-[#231F20]">
-                  <Home className="h-4 w-4 text-[#800020]" /> Public Landing Page
+                <span className="flex items-center gap-3 text-sm font-medium text-[#242021]">
+                  <Home className="h-4 w-4 text-[#800020]" /> {userSession ? `${meta.shortLabel} Home` : 'Home Page'}
                 </span>
               </button>
               <button
@@ -475,23 +460,23 @@ export const MobileAppShell: React.FC<{ children?: React.ReactNode }> = ({ child
                 onClick={() => navigate('admin')}
                 className="flex w-full cursor-pointer items-center justify-between px-4 py-3.5 text-left"
               >
-                <span className="flex items-center gap-3 text-sm font-semibold text-[#231F20]">
-                  <Shield className="h-4 w-4 text-[#9B783D]" /> Admin Portal (Desktop-First)
+                <span className="flex items-center gap-3 text-sm font-medium text-[#242021]">
+                  <Shield className="h-4 w-4 text-[#9B783D]" /> Admin Portal
                 </span>
               </button>
             </div>
 
             {/* Quick Privacy Controls */}
-            <div className="space-y-3 rounded-3xl border border-[#E9DEC9] bg-white p-4">
-              <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#7A6F6D]">
-                <Lock className="h-3.5 w-3.5 text-[#800020]" /> Quick Privacy Controls
+            <div className="space-y-3 rounded-xl border border-[#E5DCD0] bg-white p-4">
+              <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#665D5C]">
+                <Lock className="h-3.5 w-3.5 text-[#800020]" /> Privacy Controls
               </p>
               <div className="flex items-center justify-between text-sm">
                 <span>Photo Visibility</span>
                 <select
                   value={userPrivacy.photoVisibility}
                   onChange={(e) => updateUserPrivacy({ photoVisibility: e.target.value as typeof userPrivacy.photoVisibility })}
-                  className="rounded-lg border border-[#D8CBB8] bg-[#FFFAF4] px-2.5 py-1 text-xs"
+                  className="rounded-md border border-[#D4C9BC] bg-[#FAF7F3] px-2.5 py-1 text-xs"
                 >
                   <option value="registered">Section Members</option>
                   <option value="accepted">Accepted Only</option>
@@ -513,17 +498,17 @@ export const MobileAppShell: React.FC<{ children?: React.ReactNode }> = ({ child
               <button
                 type="button"
                 onClick={logout}
-                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#800020]/40 bg-white py-3 text-sm font-semibold text-[#800020]"
+                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#800020]/35 bg-white py-3 text-sm font-semibold text-[#800020]"
               >
-                <LogOut className="h-4 w-4" /> Sign Out Demo Session
+                <LogOut className="h-4 w-4" /> Sign Out
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => setShowLoginModal(true)}
-                className="w-full cursor-pointer rounded-full bg-[#800020] py-3 text-sm font-semibold text-white"
+                className="w-full cursor-pointer rounded-lg bg-[#800020] py-3 text-sm font-semibold text-white"
               >
-                Login / Switch Demo Account
+                Sign In
               </button>
             )}
           </div>
@@ -532,7 +517,7 @@ export const MobileAppShell: React.FC<{ children?: React.ReactNode }> = ({ child
 
       {/* Fixed Native Bottom Navigation (5 Tabs) */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E9DEC9] bg-[#FFFAF4]/98 px-2 pb-safe pt-1.5 backdrop-blur-md"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E5DCD0] bg-white px-2 pb-safe pt-1.5"
         aria-label="Mobile App Navigation"
       >
         <div className="grid grid-cols-5">
@@ -569,7 +554,7 @@ export const MobileAppShell: React.FC<{ children?: React.ReactNode }> = ({ child
         </div>
       </nav>
 
-      {/* Native Filter Drawer Bottom Sheet */}
+      {/* Mobile Search bar button */}
       <BottomSheet
         open={filterOpen}
         onClose={() => setFilterOpen(false)}
